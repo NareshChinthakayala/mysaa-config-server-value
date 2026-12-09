@@ -1,0 +1,23 @@
+# API-CART-MYSAA-V2-prod.yml - values for mysaa-cart-service-v2 in PROD, served by mysaa-config-service-v2.
+# Generated from the service's application.yml + application-prod.yml: every setting that is read from an
+# environment variable. As written, each line still reads that variable (nothing changes). To keep the value
+# here instead, replace the "${...}" with the value; secrets (passwords, keys, tokens, cookies) ONLY as
+# '{cipher}...' (POST /encrypt on the config server). Delete lines you want to keep as environment variables.
+
+app:
+  notification:
+    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
+  pidge:
+    api-key: "${PIDGE_API_KEY:}"   # PIDGE_API_KEY (has a default)
+  internal:
+    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
+    pidge-url: "${PIDGE_INTERNAL_URL:http://API-PIDGE}"   # PIDGE_INTERNAL_URL (has a default)
+spring:
+  datasource:
+    url: "${DB_URL}"   # DB_URL (REQUIRED)
+    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
+    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
+eureka:
+  client:
+    service-url:
+      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

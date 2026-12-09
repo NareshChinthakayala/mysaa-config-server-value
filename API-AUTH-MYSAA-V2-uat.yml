@@ -1,0 +1,65 @@
+# API-AUTH-MYSAA-V2-uat.yml - values for mysaa-auth-service-v2 in UAT, served by mysaa-config-service-v2.
+# Generated from the service's application.yml + application-uat.yml: every setting that is read from an
+# environment variable. As written, each line still reads that variable (nothing changes). To keep the value
+# here instead, replace the "${...}" with the value; secrets (passwords, keys, tokens, cookies) ONLY as
+# '{cipher}...' (POST /encrypt on the config server). Delete lines you want to keep as environment variables.
+
+app:
+  employee:
+    email-domain: "${EMPLOYEE_EMAIL_DOMAIN:thelocal.co.in}"   # EMPLOYEE_EMAIL_DOMAIN (has a default)
+  notification:
+    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
+  web-auth:
+    cookie-domain: "${WEB_AUTH_COOKIE_DOMAIN:}"   # WEB_AUTH_COOKIE_DOMAIN (has a default)
+  internal:
+    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
+    banner-url: "${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}"   # BANNER_INTERNAL_URL (has a default)
+  storage:
+    s3:
+      bucket: "${S3_BUCKET}"   # S3_BUCKET (REQUIRED)
+      region: "${S3_REGION:ap-south-1}"   # S3_REGION (has a default)
+      public-base-url: "${S3_PUBLIC_BASE_URL:}"   # S3_PUBLIC_BASE_URL (has a default)
+      public-read: "${S3_PUBLIC_READ:true}"   # S3_PUBLIC_READ (has a default)
+      access-key: "${AWS_ACCESS_KEY_ID:}"   # AWS_ACCESS_KEY_ID (has a default)
+      secret-key: "${AWS_SECRET_ACCESS_KEY:}"   # AWS_SECRET_ACCESS_KEY (has a default)
+  otp:
+    auth-key: "${OTP_AUTH_KEY:}"   # OTP_AUTH_KEY (has a default)
+    template-id: "${OTP_TEMPLATE_ID:66a4cb96d6fc0563c0130c32}"   # OTP_TEMPLATE_ID (has a default)
+    test-numbers: "${OTP_TEST_NUMBERS:}"   # OTP_TEST_NUMBERS (has a default)
+  alerts:
+    sms-flow-url: "${SMS_FLOW_URL:https://control.msg91.com/api/v5/flow/}"   # SMS_FLOW_URL (has a default)
+    appointment-sms-to: "${APPOINTMENT_SMS_TO:}"   # APPOINTMENT_SMS_TO (has a default)
+    appointment-sms-template-id: "${APPOINTMENT_SMS_TEMPLATE_ID:66ded10dd6fc05431137f1e4}"   # APPOINTMENT_SMS_TEMPLATE_ID (has a default)
+  mail:
+    host: "${MAIL_HOST:smtp.gmail.com}"   # MAIL_HOST (has a default)
+    username: "${MAIL_USERNAME:}"   # MAIL_USERNAME (has a default)
+    password: "${MAIL_PASSWORD:}"   # MAIL_PASSWORD (has a default)
+  insurance:
+    token-url: "${INSURANCE_TOKEN_URL:https://preprod-oneapi.godigit.com/OneAPI/digit/generateAuthKey}"   # INSURANCE_TOKEN_URL (has a default)
+    executor-url: "${INSURANCE_EXECUTOR_URL:https://preprod-oneapi.godigit.com/OneAPI/v1/executor}"   # INSURANCE_EXECUTOR_URL (has a default)
+    pdf-url: "${INSURANCE_PDF_URL:https://preprod-oneapi.godigit.com/OneAPI/v1/executor}"   # INSURANCE_PDF_URL (has a default)
+    username: "${INSURANCE_USERNAME:}"   # INSURANCE_USERNAME (has a default)
+    password: "${INSURANCE_PASSWORD:}"   # INSURANCE_PASSWORD (has a default)
+    master-policy-number: "${INSURANCE_MASTER_POLICY_NUMBER:}"   # INSURANCE_MASTER_POLICY_NUMBER (has a default)
+    package-name: "${INSURANCE_PACKAGE_NAME:Package 1}"   # INSURANCE_PACKAGE_NAME (has a default)
+    type: "${INSURANCE_TYPE:L}"   # INSURANCE_TYPE (has a default)
+    sum-insured: "${INSURANCE_SUM_INSURED:500000}"   # INSURANCE_SUM_INSURED (has a default)
+    premium: "${INSURANCE_PREMIUM:140}"   # INSURANCE_PREMIUM (has a default)
+    loan-amount: "${INSURANCE_LOAN_AMOUNT:100000}"   # INSURANCE_LOAN_AMOUNT (has a default)
+    create-policy-integration-id: "${INSURANCE_CREATE_INTEGRATION_ID:24939-0100}"   # INSURANCE_CREATE_INTEGRATION_ID (has a default)
+    policy-pdf-integration-id: "${INSURANCE_PDF_INTEGRATION_ID:24940-0100}"   # INSURANCE_PDF_INTEGRATION_ID (has a default)
+    create-policy-cookie: "${INSURANCE_CREATE_COOKIE:Application=oneapi; TS0111ecac=0138ecebf977ce5cb8f3c1e5741a5aacde3fbe99be5f669d560fa736cca38e9d68e3699d479e8ce51ab9b7c396c168c83d7662205a; TS017fdda2=0138ecebf986120d984a306a39ca354235ea008dc5053c498133940991db48ac1527940d87d8db15c91b54835b5144b0b31d490baaee9a67becac9777fdcd21228078e672d}"   # INSURANCE_CREATE_COOKIE (has a default)
+    policy-pdf-cookie: "${INSURANCE_PDF_COOKIE:Application=oneapi; TS0111ecac=0138ecebf977ce5cb8f3c1e5741a5aacde3fbe99be5f669d560fa736cca38e9d68e3699d479e8ce51ab9b7c396c168c83d7662205a; TS017fdda2=0138ecebf94be2e6dbbf61228aace418bc2ce897bd79b9cf28d0f6d0232462ac9e4cbc8f496d125ea46c7a87daeee59c745d4fa78292dce23036456c58315a70d4e0e7856d}"   # INSURANCE_PDF_COOKIE (has a default)
+  security:
+    jwt:
+      private-key-location: "${JWT_PRIVATE_KEY_LOCATION}"   # JWT_PRIVATE_KEY_LOCATION (REQUIRED)
+      public-key-location: "${JWT_PUBLIC_KEY_LOCATION}"   # JWT_PUBLIC_KEY_LOCATION (REQUIRED)
+spring:
+  datasource:
+    url: "${DB_URL}"   # DB_URL (REQUIRED)
+    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
+    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
+eureka:
+  client:
+    service-url:
+      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

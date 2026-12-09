@@ -1,0 +1,53 @@
+# API-CHECKOUT-MYSAA-V2-prod.yml - values for mysaa-checkout-service-v2 in PROD, served by mysaa-config-service-v2.
+# Generated from the service's application.yml + application-prod.yml: every setting that is read from an
+# environment variable. As written, each line still reads that variable (nothing changes). To keep the value
+# here instead, replace the "${...}" with the value; secrets (passwords, keys, tokens, cookies) ONLY as
+# '{cipher}...' (POST /encrypt on the config server). Delete lines you want to keep as environment variables.
+
+app:
+  notification:
+    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
+    default-item-image-url: "${DEFAULT_ITEM_IMAGE_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/5ba5a1a9-8420-40aa-b14b-8397ebd18c4d.jpg}"   # DEFAULT_ITEM_IMAGE_URL (has a default)
+  sms:
+    url: "${SMS_FLOW_URL:https://control.msg91.com/api/v5/flow/}"   # SMS_FLOW_URL (has a default)
+    order-template-id: "${ORDER_SMS_TEMPLATE_ID:66ded10dd6fc05431137f1e4}"   # ORDER_SMS_TEMPLATE_ID (has a default)
+    auth-key: "${SMS_AUTH_KEY:}"   # SMS_AUTH_KEY (has a default)
+    to-phone: "${ORDER_SMS_TO:}"   # ORDER_SMS_TO (has a default)
+  internal:
+    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
+    banner-url: "${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}"   # BANNER_INTERNAL_URL (has a default)
+    wallet-url: "${WALLET_INTERNAL_URL:http://API-WALLET-MYSAA}"   # WALLET_INTERNAL_URL (has a default)
+    auth-url: "${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}"   # AUTH_INTERNAL_URL (has a default)
+zoho:
+  client-id: "${ZOHO_CLIENT_ID:}"   # ZOHO_CLIENT_ID (has a default)
+  client-secret: "${ZOHO_CLIENT_SECRET:}"   # ZOHO_CLIENT_SECRET (has a default)
+  redirect-uri: "${ZOHO_REDIRECT_URI:}"   # ZOHO_REDIRECT_URI (has a default)
+  auth-url: "${ZOHO_AUTH_URL:https://accounts.zoho.in/oauth/v2/org/auth}"   # ZOHO_AUTH_URL (has a default)
+  token-url: "${ZOHO_TOKEN_URL:https://accounts.zoho.in/oauth/v2/token}"   # ZOHO_TOKEN_URL (has a default)
+  payment-url: "${ZOHO_PAYMENT_URL:}"   # ZOHO_PAYMENT_URL (has a default)
+  refund-url: "${ZOHO_REFUND_URL:}"   # ZOHO_REFUND_URL (has a default)
+  scope: "${ZOHO_SCOPE:}"   # ZOHO_SCOPE (has a default)
+  account-id: "${ZOHO_ACCOUNT_ID:}"   # ZOHO_ACCOUNT_ID (has a default)
+  soid-account-id: "${ZOHO_SOID_ACCOUNT_ID:}"   # ZOHO_SOID_ACCOUNT_ID (has a default)
+  hosted-page:
+    success-url: "${ZOHO_SUCCESS_URL:https://mysaa.life/payment/success}"   # ZOHO_SUCCESS_URL (has a default)
+    failure-url: "${ZOHO_FAILURE_URL:https://mysaa.life/payment/failure}"   # ZOHO_FAILURE_URL (has a default)
+azmarq:
+  whatsapp:
+    enabled: "${AZMARQ_WHATSAPP_ENABLED:true}"   # AZMARQ_WHATSAPP_ENABLED (has a default)
+    base-url: "${AZMARQ_BASE_URL:https://partnersv1.pinbot.ai}"   # AZMARQ_BASE_URL (has a default)
+    api-key: "${AZMARQ_API_KEY:}"   # AZMARQ_API_KEY (has a default)
+    from-number: "${AZMARQ_FROM_NUMBER:}"   # AZMARQ_FROM_NUMBER (has a default)
+    invoice:
+      enabled: "${AZMARQ_INVOICE_ENABLED:true}"   # AZMARQ_INVOICE_ENABLED (has a default)
+      link-template: "${INVOICE_LINK_TEMPLATE:}"   # INVOICE_LINK_TEMPLATE (has a default)
+      token-secret: "${INVOICE_LINK_TOKEN_SECRET:}"   # INVOICE_LINK_TOKEN_SECRET (has a default)
+spring:
+  datasource:
+    url: "${DB_URL}"   # DB_URL (REQUIRED)
+    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
+    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
+eureka:
+  client:
+    service-url:
+      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

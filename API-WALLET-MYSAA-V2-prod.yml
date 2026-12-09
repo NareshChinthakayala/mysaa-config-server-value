@@ -1,0 +1,21 @@
+# API-WALLET-MYSAA-V2-prod.yml - values for mysaa-wallet-service-v2 in PROD, served by mysaa-config-service-v2.
+# Generated from the service's application.yml + application-prod.yml: every setting that is read from an
+# environment variable. As written, each line still reads that variable (nothing changes). To keep the value
+# here instead, replace the "${...}" with the value; secrets (passwords, keys, tokens, cookies) ONLY as
+# '{cipher}...' (POST /encrypt on the config server). Delete lines you want to keep as environment variables.
+
+app:
+  internal:
+    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
+    api-key: "${WALLET_INTERNAL_API_KEY:}"   # WALLET_INTERNAL_API_KEY (has a default)
+  referral:
+    push-icon-url: "${REFERRAL_PUSH_ICON_URL:https://acintyotech-admin.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # REFERRAL_PUSH_ICON_URL (has a default)
+spring:
+  datasource:
+    url: "${DB_URL}"   # DB_URL (REQUIRED)
+    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
+    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
+eureka:
+  client:
+    service-url:
+      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)
