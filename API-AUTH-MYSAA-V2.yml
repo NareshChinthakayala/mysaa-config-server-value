@@ -1,0 +1,205 @@
+# =====================================================================================
+# API-AUTH-MYSAA-V2.yml - mysaa-auth-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-AUTH-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8111}           # old mysaa-auth-service keeps 8101; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-auth/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+  http2:
+    enabled: true
+
+spring:
+  threads:
+    virtual:
+      enabled: true                   # Java 21 virtual threads for blocking I/O
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-auth-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    # true (b2b V2 uses false): the migrated MySAA APIs still return JPA entities with lazy collections
+    # (doctor profile, appointments, addresses ...) exactly like the old service; switch to false only after
+    # those answers are mapped to DTOs.
+    open-in-view: true
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns
+      naming:
+        physical-strategy: com.acintyo.auth.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: mysaa_auth    # old service default schema
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 50
+  servlet:
+    multipart:
+      max-file-size: 10MB             # image / document upload (POST /common/images)
+      max-request-size: 11MB
+  data:
+    web:
+      pageable:
+        max-page-size: ${app.pagination.max-page-size}
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  employee:
+    email-domain: ${EMPLOYEE_EMAIL_DOMAIN:thelocal.co.in}   # generated employee e-mail ids (old code inline)
+  notification:                       # icon of push notifications / in-app alerts (old code had the URL inline)
+    icon-url: ${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}
+  pagination:
+    max-page-size: 200
+  security:
+    jwt:
+      key-id: mysaa-auth-key-1        # change to rotate keys
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
+      generate-dev-keys: false        # only dev profile turns this on
+    public-paths:
+      - /.well-known/jwks.json
+      - /api-auth/v1/mobile/auth/**        # app login: verify-phone, OTP send / login / register / refresh
+      - /api-auth/v1/web/auth/**           # admin website login: login / refresh / logout
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus            # Prometheus scrape (internal network only)
+  web-auth:                           # admin website login: refresh token in an HttpOnly cookie
+    cookie-name: mysaa_refresh
+    cookie-path: /mysaa/api-auth/v1/web/auth   # browser sends it only to web refresh / logout
+    cookie-domain: ${WEB_AUTH_COOKIE_DOMAIN:}  # empty = API host
+    secure: true                      # HTTPS only (browsers also allow it on http://localhost)
+    same-site: None                   # website and API are on different domains
+  internal:                           # other MySAA services through Eureka (old yml my.feign.client.*)
+    fcm-url: ${FCM_INTERNAL_URL:http://API-FCM-MYSAA}
+    banner-url: ${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}
+  storage:
+    s3:                               # image upload; credentials from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY or the IAM role
+      bucket: ${S3_BUCKET:}           # empty = uploads answer 502 "Image upload is not configured"
+      region: ${S3_REGION:ap-south-1}
+      key-prefix: assets/
+      public-base-url: ${S3_PUBLIC_BASE_URL:}   # empty = https://<bucket>.s3.<region>.amazonaws.com/
+      public-read: ${S3_PUBLIC_READ:true}
+      access-key: ${AWS_ACCESS_KEY_ID:}           # from env only; empty = AWS default chain (IAM role, ~/.aws)
+      secret-key: ${AWS_SECRET_ACCESS_KEY:}
+  otp:                                # MSG91, same template / length as the old MySAA yml
+    base-url: https://api.msg91.com/api/v5/otp
+    auth-key: ${OTP_AUTH_KEY:}
+    template-id: ${OTP_TEMPLATE_ID:66a4cb96d6fc0563c0130c32}
+    length: 4                         # old otplengthMysaa
+    expiry-minutes: 3
+    country-code: "91"
+    connect-timeout: 3s
+    read-timeout: 5s
+    bypass-roles: []
+    test-numbers: []                  # old code: 9999999999 never checked; now per environment (OTP_TEST_NUMBERS)
+  alerts:
+    sms-flow-url: ${SMS_FLOW_URL:https://control.msg91.com/api/v5/flow/}   # MSG91 flow API (old code inline)
+    appointment-sms-to: ${APPOINTMENT_SMS_TO:}   # staff numbers for the "new appointment" SMS (old yml toPhone)
+    appointment-sms-template-id: ${APPOINTMENT_SMS_TEMPLATE_ID:66ded10dd6fc05431137f1e4}
+  mail:                               # policy certificate e-mail (old code: account + password hard-coded)
+    host: ${MAIL_HOST:smtp.gmail.com}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+  insurance:                          # GoDigit accident cover (old yml insurence*)
+    default-address:                  # address sent for the insured customer (old code inline)
+      country: IN
+      city: Bengaluru
+      line: GROUND FLOOR AND THIRD FLOOR
+      street: sr nagar
+      district: Bengaluru
+      pincode: "500038"
+      state: Karnataka
+    token-url: ${INSURANCE_TOKEN_URL:}         # per profile
+    executor-url: ${INSURANCE_EXECUTOR_URL:}         # per profile
+    pdf-url: ${INSURANCE_PDF_URL:}         # per profile
+    username: ${INSURANCE_USERNAME:}
+    password: ${INSURANCE_PASSWORD:}
+    master-policy-number: ${INSURANCE_MASTER_POLICY_NUMBER:}
+    package-name: ${INSURANCE_PACKAGE_NAME:Package 1}
+    type: ${INSURANCE_TYPE:L}
+    sum-insured: ${INSURANCE_SUM_INSURED:500000}
+    premium: ${INSURANCE_PREMIUM:140}
+    loan-amount: ${INSURANCE_LOAN_AMOUNT:100000}
+  rate-limit:
+    otp-send:                         # per phone number
+      max-requests: 5
+      window: 10m
+    otp-verify:                       # login / sign-up attempts per phone number
+      max-requests: 5
+      window: 10m
+    verify-phone:                     # per client IP
+      max-requests: 30
+      window: 10m
+    register:                         # app sign-up, per client IP
+      max-requests: 10
+      window: 1h
+    image-upload:                     # per client IP
+      max-requests: 60
+      window: 1h
+    public-read:                      # sign-up helpers (company list, referral check), per client IP
+      max-requests: 120
+      window: 1m
+    staff-login:                      # admin website login, per email
+      max-requests: 5
+      window: 10m
+    staff-login-ip:                   # admin website login, per client IP
+      max-requests: 30
+      window: 10m
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}   # Grafana filters by this label
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.auth: INFO
+
+# Swagger: under /api-auth so it is reachable through the gateway route ({gateway}/mysaa/api-auth/swagger-ui.html).
+# Switched on per environment (API-AUTH-MYSAA-V2-<env>.yml).
+springdoc:
+  api-docs:
+    path: /api-auth/v3/api-docs
+  swagger-ui:
+    path: /api-auth/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    display-request-duration: true
+  default-produces-media-type: application/json

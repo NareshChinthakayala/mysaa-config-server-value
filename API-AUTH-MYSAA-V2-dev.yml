@@ -1,0 +1,50 @@
+# ============================ DEV (local machine) ============================
+# API-AUTH-MYSAA-V2-dev.yml - mysaa-auth-service-v2, DEV values (moved unchanged from application-dev.yml).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://45.127.101.159:5433/mysaa}
+    username: ${DB_USERNAME:acintyodev}
+    password: ${DB_PASSWORD}             # secret: environment variable only (never in Git)
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  insurance:                          # GoDigit PRE-PROD (old code / yml values)
+    token-url: ${INSURANCE_TOKEN_URL:https://preprod-oneapi.godigit.com/OneAPI/digit/generateAuthKey}
+    executor-url: ${INSURANCE_EXECUTOR_URL:https://preprod-oneapi.godigit.com/OneAPI/v1/executor}
+    pdf-url: ${INSURANCE_PDF_URL:https://preprod-oneapi.godigit.com/OneAPI/v1/executor}
+    create-policy-integration-id: ${INSURANCE_CREATE_INTEGRATION_ID:24939-0100}
+    policy-pdf-integration-id: ${INSURANCE_PDF_INTEGRATION_ID:24940-0100}
+    create-policy-cookie: "${INSURANCE_CREATE_COOKIE:Application=oneapi; TS0111ecac=0138ecebf977ce5cb8f3c1e5741a5aacde3fbe99be5f669d560fa736cca38e9d68e3699d479e8ce51ab9b7c396c168c83d7662205a; TS017fdda2=0138ecebf986120d984a306a39ca354235ea008dc5053c498133940991db48ac1527940d87d8db15c91b54835b5144b0b31d490baaee9a67becac9777fdcd21228078e672d}"
+    policy-pdf-cookie: "${INSURANCE_PDF_COOKIE:Application=oneapi; TS0111ecac=0138ecebf977ce5cb8f3c1e5741a5aacde3fbe99be5f669d560fa736cca38e9d68e3699d479e8ce51ab9b7c396c168c83d7662205a; TS017fdda2=0138ecebf94be2e6dbbf61228aace418bc2ce897bd79b9cf28d0f6d0232462ac9e4cbc8f496d125ea46c7a87daeee59c745d4fa78292dce23036456c58315a70d4e0e7856d}"
+  storage:
+    s3:
+      bucket: ${S3_BUCKET:acintyotech-admin}   # old upload URLs point to this bucket; AWS keys come from env
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-dev
+      generate-dev-keys: ${JWT_GENERATE_DEV_KEYS:true}    # in-memory key: tokens invalid after restart
+      private-key-location: ${JWT_PRIVATE_KEY_LOCATION:}
+      public-key-location: ${JWT_PUBLIC_KEY_LOCATION:}
+  otp:
+    test-numbers:
+      - "9999999999"                  # old MySAA test number (OTP not verified) - dev only
+  web-auth:
+    secure: ${WEB_AUTH_COOKIE_SECURE:true}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.auth: ${APP_LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}
