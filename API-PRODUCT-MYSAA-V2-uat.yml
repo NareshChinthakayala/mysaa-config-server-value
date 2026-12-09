@@ -9,14 +9,6 @@ spring:
     multipart:
       max-file-size: "${MAX_UPLOAD_SIZE:50MB}"   # MAX_UPLOAD_SIZE (has a default)
       max-request-size: "${MAX_UPLOAD_SIZE:50MB}"   # MAX_UPLOAD_SIZE (has a default)
-  datasource:
-    url: "${DB_URL}"   # DB_URL (REQUIRED)
-    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
-    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
 app:
   product:
     store-id: "${PRODUCT_STORE_ID:AL-R202306-001}"   # PRODUCT_STORE_ID (has a default)
-eureka:
-  client:
-    service-url:
-      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

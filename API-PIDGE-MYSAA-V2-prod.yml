@@ -12,12 +12,3 @@ app:
     fallback-mobile: "${PIDGE_FALLBACK_MOBILE:9999999999}"   # PIDGE_FALLBACK_MOBILE (has a default)
     fallback-email: "${PIDGE_FALLBACK_EMAIL:aman@acintyotech.ai}"   # PIDGE_FALLBACK_EMAIL (has a default)
     base-url: "${PIDGE_BASE_URL:https://api.pidge.in}"   # PIDGE_BASE_URL (has a default)
-spring:
-  datasource:
-    url: "${DB_URL}"   # DB_URL (REQUIRED)
-    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
-    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
-eureka:
-  client:
-    service-url:
-      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

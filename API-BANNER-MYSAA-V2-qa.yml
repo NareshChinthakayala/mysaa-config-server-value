@@ -10,14 +10,12 @@ app:
     company-address: "${INVOICE_COMPANY_ADDRESS:B4, IDA, Gandhi Nagar, Kukatpally, Hyderabad - 500073}"   # INVOICE_COMPANY_ADDRESS (has a default)
     store-id: "${INVOICE_STORE_ID:AL-R202306-001}"   # INVOICE_STORE_ID (has a default)
   notification:
-    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
     admin-icon-url: "${NOTIFICATION_ADMIN_ICON_URL:https://acintyotech-admin.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ADMIN_ICON_URL (has a default)
   lucid:
     url: "${LUCID_URL:}"   # LUCID_URL (has a default)
     username: "${LUCID_USERNAME:}"   # LUCID_USERNAME (has a default)
     password: "${LUCID_PASSWORD:}"   # LUCID_PASSWORD (has a default)
   razorpay:
-    refunds-url: "${RAZORPAY_REFUNDS_URL:https://api.razorpay.com/v1/refunds/}"   # RAZORPAY_REFUNDS_URL (has a default)
     key-id: "${RAZORPAY_KEY_ID:}"   # RAZORPAY_KEY_ID (has a default)
     key-secret: "${RAZORPAY_KEY_SECRET:}"   # RAZORPAY_KEY_SECRET (has a default)
   msg91:
@@ -27,15 +25,4 @@ app:
   sms:
     to-phone: "${LUCID_ORDER_SMS_TO:}"   # LUCID_ORDER_SMS_TO (has a default)
   internal:
-    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
-    auth-url: "${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}"   # AUTH_INTERNAL_URL (has a default)
     checkout-url: "${CHECKOUT_INTERNAL_URL:http://API-CHECKOUT-MYSAA}"   # CHECKOUT_INTERNAL_URL (has a default)
-spring:
-  datasource:
-    url: "${DB_URL}"   # DB_URL (REQUIRED)
-    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
-    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
-eureka:
-  client:
-    service-url:
-      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

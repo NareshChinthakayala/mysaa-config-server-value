@@ -3,7 +3,10 @@
 Property files for the MySAA V2 services, served by `mysaa-config-service-v2` (branch `main`).
 
 ## File names
-`<spring.application.name>-<profile>.yml`, one per service and environment (qa, uat, prod):
+- `application-<profile>.yml` (qa, uat, prod): values SHARED by every MySAA V2 service in that environment
+  (database, Eureka, internal service URLs, notification icon, Razorpay refunds URL).
+- `<spring.application.name>-<profile>.yml`: only the values one service needs for itself (keys, tokens,
+  service-specific settings). It overrides the shared file. Gateway and reviews have no own file (nothing of their own).
 
 | Service | Application name |
 |---|---|

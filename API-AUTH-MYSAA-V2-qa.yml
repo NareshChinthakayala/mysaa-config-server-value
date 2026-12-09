@@ -7,13 +7,8 @@
 app:
   employee:
     email-domain: "${EMPLOYEE_EMAIL_DOMAIN:thelocal.co.in}"   # EMPLOYEE_EMAIL_DOMAIN (has a default)
-  notification:
-    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
   web-auth:
     cookie-domain: "${WEB_AUTH_COOKIE_DOMAIN:}"   # WEB_AUTH_COOKIE_DOMAIN (has a default)
-  internal:
-    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
-    banner-url: "${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}"   # BANNER_INTERNAL_URL (has a default)
   storage:
     s3:
       bucket: "${S3_BUCKET:acintyotech-admin}"   # S3_BUCKET (has a default)
@@ -54,12 +49,3 @@ app:
     jwt:
       private-key-location: "${JWT_PRIVATE_KEY_LOCATION}"   # JWT_PRIVATE_KEY_LOCATION (REQUIRED)
       public-key-location: "${JWT_PUBLIC_KEY_LOCATION}"   # JWT_PUBLIC_KEY_LOCATION (REQUIRED)
-spring:
-  datasource:
-    url: "${DB_URL}"   # DB_URL (REQUIRED)
-    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
-    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
-eureka:
-  client:
-    service-url:
-      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)

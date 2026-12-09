@@ -6,18 +6,12 @@
 
 app:
   notification:
-    icon-url: "${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}"   # NOTIFICATION_ICON_URL (has a default)
     default-item-image-url: "${DEFAULT_ITEM_IMAGE_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/5ba5a1a9-8420-40aa-b14b-8397ebd18c4d.jpg}"   # DEFAULT_ITEM_IMAGE_URL (has a default)
   sms:
     url: "${SMS_FLOW_URL:https://control.msg91.com/api/v5/flow/}"   # SMS_FLOW_URL (has a default)
     order-template-id: "${ORDER_SMS_TEMPLATE_ID:66ded10dd6fc05431137f1e4}"   # ORDER_SMS_TEMPLATE_ID (has a default)
     auth-key: "${SMS_AUTH_KEY:}"   # SMS_AUTH_KEY (has a default)
     to-phone: "${ORDER_SMS_TO:}"   # ORDER_SMS_TO (has a default)
-  internal:
-    fcm-url: "${FCM_INTERNAL_URL:http://API-FCM-MYSAA}"   # FCM_INTERNAL_URL (has a default)
-    banner-url: "${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}"   # BANNER_INTERNAL_URL (has a default)
-    wallet-url: "${WALLET_INTERNAL_URL:http://API-WALLET-MYSAA}"   # WALLET_INTERNAL_URL (has a default)
-    auth-url: "${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}"   # AUTH_INTERNAL_URL (has a default)
 zoho:
   client-id: "${ZOHO_CLIENT_ID:}"   # ZOHO_CLIENT_ID (has a default)
   client-secret: "${ZOHO_CLIENT_SECRET:}"   # ZOHO_CLIENT_SECRET (has a default)
@@ -42,12 +36,3 @@ azmarq:
       enabled: "${AZMARQ_INVOICE_ENABLED:true}"   # AZMARQ_INVOICE_ENABLED (has a default)
       link-template: "${INVOICE_LINK_TEMPLATE:}"   # INVOICE_LINK_TEMPLATE (has a default)
       token-secret: "${INVOICE_LINK_TOKEN_SECRET:}"   # INVOICE_LINK_TOKEN_SECRET (has a default)
-spring:
-  datasource:
-    url: "${DB_URL}"   # DB_URL (REQUIRED)
-    username: "${DB_USERNAME}"   # DB_USERNAME (REQUIRED)
-    password: "${DB_PASSWORD}"   # DB_PASSWORD (REQUIRED)
-eureka:
-  client:
-    service-url:
-      defaultZone: "${EUREKA_URL:http://localhost:8761/eureka}"   # EUREKA_URL (has a default)
