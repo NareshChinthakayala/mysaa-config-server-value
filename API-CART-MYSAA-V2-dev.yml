@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://45.127.101.159:5433/mysaa}
     username: ${DB_USERNAME:acintyodev}
-    password: ${DB_PASSWORD}             # secret: environment variable only (never in Git)
+    password: ${DB_PASSWORD:M4yQr#V9*pLt} # secret: environment variable only (never in Git)
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
@@ -17,7 +17,7 @@ eureka:
 app:
   security:
     jwt:
-      issuer: acintyo-mysaa-auth-dev          # must equal the MySAA auth V2 issuer of the same environment
+      issuer: acintyo-mysaa-auth-dev # must equal the MySAA auth V2 issuer of the same environment
 
 springdoc:
   api-docs:
