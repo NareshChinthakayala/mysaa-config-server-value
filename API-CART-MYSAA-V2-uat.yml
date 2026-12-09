@@ -1,0 +1,31 @@
+# ============================ UAT ============================
+# API-CART-MYSAA-V2-uat.yml - mysaa-cart-service-v2, UAT values (moved unchanged from application-uat.yml).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-uat          # must equal the MySAA auth V2 issuer of the same environment
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.cart: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}
