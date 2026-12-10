@@ -1,0 +1,15 @@
+# ============================ UAT ============================
+# API-GATEWAY-MYSAA-V2-uat.yml - mysaa-apigateway-service-v2, UAT values (moved unchanged from application-uat.yml).
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+app:
+  gateway:
+    jwt:
+      issuer: acintyo-mysaa-auth-uat
+    cors:
+      allowed-origins:
+        - "http://localhost:[*]"
+        - "https://*.mysaa.life"             # UAT admin website (confirm the exact host)

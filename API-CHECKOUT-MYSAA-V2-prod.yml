@@ -1,0 +1,36 @@
+# ============================ PROD ============================
+# API-CHECKOUT-MYSAA-V2-prod.yml - mysaa-checkout-service-v2, PROD values (moved unchanged from application-prod.yml).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth          # must equal the MySAA auth V2 issuer of the same environment
+
+zoho:
+  hosted-page:                        # where Zoho sends the payer back (old code: mysaa.life for every environment)
+    success-url: ${ZOHO_SUCCESS_URL:https://mysaa.life/payment/success}
+    failure-url: ${ZOHO_FAILURE_URL:https://mysaa.life/payment/failure}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.acintyo.checkout: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

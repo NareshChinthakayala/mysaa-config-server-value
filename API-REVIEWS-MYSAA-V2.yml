@@ -1,0 +1,106 @@
+# =====================================================================================
+# API-REVIEWS-MYSAA-V2.yml - mysaa-reviews-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-REVIEWS-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8119}           # old API-REVIEWS-MYSAA keeps 8109; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-review/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the migrated review APIs (images are ids)
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-reviews-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    open-in-view: false               # every API returns DTOs (same as b2b V2)
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.reviews.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  internal:                           # other MySAA services through Eureka (old Feign client my.feign.client.auth)
+    # old auth service: PUT /api-auth/v1/{appointmentId}/update-reviewed when a doctor review is saved
+    auth-url: ${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.reviews: INFO
+
+# Swagger under /api-review so it is reachable through the gateway ({gateway}/mysaa/api-review/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-review/v3/api-docs
+  swagger-ui:
+    path: /api-review/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json

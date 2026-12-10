@@ -1,0 +1,21 @@
+# ============================ PROD ============================
+# API-GATEWAY-MYSAA-V2-prod.yml - mysaa-apigateway-service-v2, PROD values (moved unchanged from application-prod.yml).
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+app:
+  gateway:
+    jwt:
+      issuer: acintyo-mysaa-auth             # must equal app.security.jwt.issuer of mysaa-auth-service-v2 (prod)
+    cors:
+      allowed-origins:          # PRODUCTION websites - HTTPS only (confirm the exact list)
+        - "https://admin.mysaa.life"         # admin website (source of the Web Excel sheet)
+        - "https://mysaa.life"
+        - "https://*.mysaa.life"
+
+management:
+  endpoint:
+    health:
+      show-details: never

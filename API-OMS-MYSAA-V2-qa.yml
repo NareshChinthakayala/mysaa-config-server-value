@@ -1,0 +1,31 @@
+# ============================ QA ============================
+# API-OMS-MYSAA-V2-qa.yml - mysaa-oms-service-v2, QA values (moved unchanged from application-qa.yml).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-qa          # must equal the MySAA auth V2 issuer of the same environment
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.oms: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

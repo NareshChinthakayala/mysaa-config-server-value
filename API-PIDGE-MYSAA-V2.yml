@@ -1,0 +1,122 @@
+# =====================================================================================
+# API-PIDGE-MYSAA-V2.yml - mysaa-pidge-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-PIDGE-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8121}           # old API-PIDGE keeps 2698; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-pidge/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the Pidge APIs
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-pidge-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    open-in-view: false               # every API returns DTOs (same as b2b V2)
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.pidge.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true   # old JacksonConfig (order event status)
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  pidge:                              # Pidge delivery partner (old yml pidge.* and security.api-key)
+    # NEVER commit these: supplied by the server / IDE run configuration.
+    username: ${PIDGE_USERNAME:}         # Pidge vendor login
+    password: ${PIDGE_PASSWORD:}
+    # X-ACINTYO-API-KEY that cart / OMS send on /internal/** and Pidge sends on the webhook (old security.api-key).
+    # Empty = every internal / webhook call is refused (401).
+    api-key: ${PIDGE_API_KEY:}
+    connect-timeout: 5s
+    read-timeout: 30s
+    token-ttl: 23h                      # Pidge login token is reused this long (old TokenCache)
+    # Fallbacks the old code wrote into a Pidge order when the order has no value of its own
+    fallback-mobile: ${PIDGE_FALLBACK_MOBILE:9999999999}
+    fallback-email: ${PIDGE_FALLBACK_EMAIL:aman@acintyotech.ai}
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+      # no token on these two: checked by the X-ACINTYO-API-KEY header (ApiKeyFilter)
+      - /api-pidge/v1/internal/**
+      - /api-pidge/v1/webhook/**
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.pidge: INFO
+
+# Swagger under /api-pidge so it is reachable through the gateway ({gateway}/mysaa/api-pidge/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-pidge/v3/api-docs
+  swagger-ui:
+    path: /api-pidge/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json

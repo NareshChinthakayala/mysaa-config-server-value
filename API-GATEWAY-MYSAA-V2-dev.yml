@@ -1,0 +1,28 @@
+# ============================ DEV ============================
+# API-GATEWAY-MYSAA-V2-dev.yml - mysaa-apigateway-service-v2, DEV values (moved unchanged from application-dev.yml).
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  gateway:
+    jwt:
+      issuer: acintyo-mysaa-auth-dev         # must equal app.security.jwt.issuer of mysaa-auth-service-v2 (dev)
+    cors:
+      allowed-origins:          # websites/domains allowed to call the APIs from a browser
+        - "http://localhost:[*]"
+        - "http://127.0.0.1:[*]"
+        - "https://devapi.mysaa.life"        # the API host itself (Swagger pages)
+        - "https://*.mysaa.life"             # dev admin website (confirm the exact host)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway   # /actuator/gateway/routes for debugging
+
+logging:
+  level:
+    org.springframework.cloud.gateway: ${APP_LOG_LEVEL:DEBUG}
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}

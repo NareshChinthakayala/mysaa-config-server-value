@@ -1,0 +1,48 @@
+# ============================ DEV ============================
+# API-CHECKOUT-MYSAA-V2-dev.yml - mysaa-checkout-service-v2, DEV values (moved unchanged from application-dev.yml).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://45.127.101.159:5433/mysaa}
+    username: ${DB_USERNAME:acintyodev}
+    password: ${DB_PASSWORD}             # secret: environment variable only (never in Git)
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-dev          # must equal the MySAA auth V2 issuer of the same environment
+
+zoho:                                 # Zoho Payments SANDBOX (old dev yml); client-secret only from ZOHO_CLIENT_SECRET
+  hosted-page:                        # where Zoho sends the payer back (old code: mysaa.life for every environment)
+    success-url: ${ZOHO_SUCCESS_URL:https://mysaa.life/payment/success}
+    failure-url: ${ZOHO_FAILURE_URL:https://mysaa.life/payment/failure}
+  client-id: ${ZOHO_CLIENT_ID:1005.L7KFZIEAY181WGQJJUI8GP975GPY5Y}
+  redirect-uri: ${ZOHO_REDIRECT_URI:https://www.mysaa.life/}
+  payment-url: ${ZOHO_PAYMENT_URL:https://paymentssandbox.zoho.in/api/v1}
+  scope: ${ZOHO_SCOPE:ZohoPaySandbox.payments.CREATE,ZohoPaySandbox.payments.READ,ZohoPaySandbox.payments.UPDATE,ZohoPaySandbox.refunds.CREATE,ZohoPaySandbox.refunds.READ}
+  account-id: ${ZOHO_ACCOUNT_ID:60062366973}
+  soid-account-id: ${ZOHO_SOID_ACCOUNT_ID:zohopaysandbox.60062366973}
+
+azmarq:
+  whatsapp:
+    from-number: ${AZMARQ_FROM_NUMBER:+918555858555}
+    invoice:
+      link-template: ${INVOICE_LINK_TEMPLATE:https://qaw.mysaa.life/invoice/{orderId}}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.checkout: ${APP_LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

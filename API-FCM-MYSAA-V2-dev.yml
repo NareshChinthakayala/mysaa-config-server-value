@@ -1,0 +1,33 @@
+# ============================ DEV ============================
+# API-FCM-MYSAA-V2-dev.yml - mysaa-fcm-service-v2, DEV values (moved unchanged from application-dev.yml).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://45.127.101.159:5433/mysaa}
+    username: ${DB_USERNAME:acintyodev}
+    password: ${DB_PASSWORD}             # secret: environment variable only (never in Git)
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  fcm:
+    required: ${FCM_REQUIRED:false}         # local runs start without FIREBASE_CREDENTIALS; sends then return 503
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-dev          # must equal the MySAA auth V2 issuer of the same environment
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.fcm: ${APP_LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

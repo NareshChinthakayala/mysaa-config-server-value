@@ -1,0 +1,162 @@
+# =====================================================================================
+# API-CHECKOUT-MYSAA-V2.yml - mysaa-checkout-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-CHECKOUT-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8114}           # old mysaa-checkout-service keeps 8104; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-checkout/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the migrated checkout APIs (old service allowed 250MB)
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-checkout-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    # true (b2b V2 uses false): the migrated MySAA APIs still return JPA entities (cart with its items ...)
+    # exactly like the old service; switch to false only after they are mapped to DTOs.
+    open-in-view: true
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.checkout.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: mysaa_checkout   # old service default schema
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  notification:                       # icon of push notifications / in-app alerts (old code had the URL inline)
+    icon-url: ${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}
+    default-item-image-url: ${DEFAULT_ITEM_IMAGE_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/5ba5a1a9-8420-40aa-b14b-8397ebd18c4d.jpg}
+  sms:                                # MSG91 order SMS to staff (old yml authkey / toPhone)
+    url: ${SMS_FLOW_URL:https://control.msg91.com/api/v5/flow/}          # MSG91 flow API (old code inline)
+    order-template-id: ${ORDER_SMS_TEMPLATE_ID:66ded10dd6fc05431137f1e4}  # staff "new order" SMS template (old code inline)
+    auth-key: ${SMS_AUTH_KEY:}
+    to-phone: ${ORDER_SMS_TO:}
+  internal:                           # other services through Eureka (old yml my.feign.client.*)
+    fcm-url: ${FCM_INTERNAL_URL:http://API-FCM-MYSAA}
+    banner-url: ${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}
+    wallet-url: ${WALLET_INTERNAL_URL:http://API-WALLET-MYSAA}
+    auth-url: ${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}   # old auth service: /api-auth/store/forOrder
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+
+
+# Zoho Payments (old yml zoho.*). Secrets and environment URLs from env; dev defaults to the sandbox in application-dev.yml.
+# The OAuth refresh token itself lives in mysaa_checkout.zoho_tokens (set up once through the old service's /authorize).
+zoho:
+  hosted-page:                        # values used when the app does not send them (old code inline); URLs per profile
+    default-phone-country-code: IN
+    default-phone: "9876543210"
+    default-name: Charles
+    default-email: xxx@abc.com
+  client-id: ${ZOHO_CLIENT_ID:}
+  client-secret: ${ZOHO_CLIENT_SECRET:}
+  redirect-uri: ${ZOHO_REDIRECT_URI:}
+  auth-url: ${ZOHO_AUTH_URL:https://accounts.zoho.in/oauth/v2/org/auth}
+  token-url: ${ZOHO_TOKEN_URL:https://accounts.zoho.in/oauth/v2/token}
+  payment-url: ${ZOHO_PAYMENT_URL:}
+  refund-url: ${ZOHO_REFUND_URL:}
+  scope: ${ZOHO_SCOPE:}
+  account-id: ${ZOHO_ACCOUNT_ID:}
+  soid-account-id: ${ZOHO_SOID_ACCOUNT_ID:}
+
+# WhatsApp order confirmation + invoice link through Azmarq (old yml azmarq.whatsapp.*), sent when an order row is
+# inserted (OrderConfirmationWhatsAppListener).
+azmarq:
+  whatsapp:
+    enabled: ${AZMARQ_WHATSAPP_ENABLED:true}
+    base-url: ${AZMARQ_BASE_URL:https://partnersv1.pinbot.ai}
+    api-key: ${AZMARQ_API_KEY:}
+    from-number: ${AZMARQ_FROM_NUMBER:}
+    order-confirmation:
+      template-name: order_confirmation_notification
+      campaign-name: mysaa-order-confirmation
+      item-count-mode: QUANTITY
+    invoice:
+      enabled: ${AZMARQ_INVOICE_ENABLED:true}
+      template-name: order_invoice_notification
+      campaign-name: mysaa-order-invoice
+      link-template: ${INVOICE_LINK_TEMPLATE:}        # e.g. https://<website>/invoice/{orderId}
+      link-in-button: true
+      button-param: "{orderId}"
+      delay-seconds: 3
+      token-secret: ${INVOICE_LINK_TOKEN_SECRET:}
+      link-validity-days: 30
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.checkout: INFO
+
+# Swagger under /api-checkout so it is reachable through the gateway ({gateway}/mysaa/api-checkout/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-checkout/v3/api-docs
+  swagger-ui:
+    path: /api-checkout/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json

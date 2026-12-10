@@ -1,0 +1,33 @@
+# ============================ UAT ============================
+# API-BANNER-MYSAA-V2-uat.yml - mysaa-banners-service-v2, UAT values (moved unchanged from application-uat.yml).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  invoice:
+    store-id: ${INVOICE_STORE_ID:AL-R202306-001}   # store printed on the lab invoice (old code inline)
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth-uat          # must equal the MySAA auth V2 issuer of the same environment
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.acintyo.banners: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

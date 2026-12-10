@@ -1,0 +1,140 @@
+# =====================================================================================
+# API-GATEWAY-MYSAA-V2.yml - mysaa-apigateway-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-GATEWAY-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8110}             # old MySAA gateway keeps 8100; no context-path: routes match /mysaa/** directly
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024
+
+spring:
+  threads:
+    virtual:
+      enabled: true                   # WebMVC gateway + virtual threads = cheap blocking proxy calls
+  servlet:
+    multipart:
+      enabled: false                  # stream uploads to services untouched (no parsing at the edge)
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          http-client:
+            connect-timeout: 5s
+            read-timeout: 60s
+          routes:
+            # Migrated service: everything under /mysaa/api-auth (the service itself has context path /mysaa).
+            - id: AUTH-MYSAA-V2
+              uri: lb://API-AUTH-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-auth/**,/mysaa/.well-known/**
+            # Migrated service: everything under /mysaa/api-product (context path /mysaa). Mobile APIs are
+            # /mysaa/api-product/v1/mobile/**, admin website APIs /mysaa/api-product/v1/web/**. The old
+            # API-PRODUCT-MYSAA keeps running for the other MySAA services that call it directly.
+            - id: PRODUCT-MYSAA-V2
+              uri: lb://API-PRODUCT-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-product/**
+            # Migrated: cart and checkout V2 (same layout: /v1/mobile/** = app, /v1/web/** = admin website).
+            - id: CART-MYSAA-V2
+              uri: lb://API-CART-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-cart/**
+            - id: CHECKOUT-MYSAA-V2
+              uri: lb://API-CHECKOUT-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-checkout/**
+            # Migrated: banners (old prefixes api-banner, api-achivers, api-blogs, api-healthArticle, api-lucidCart,
+            # api-lucidService, api-ngo are now all under /mysaa/api-banner/v1/{mobile|web}/**), FCM and OMS V2.
+            - id: BANNER-MYSAA-V2
+              uri: lb://API-BANNER-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-banner/**
+            - id: FCM-MYSAA-V2
+              uri: lb://API-FCM-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-fcm/**
+            - id: OMS-MYSAA-V2
+              uri: lb://API-OMS-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-oms/**
+            - id: REVIEWS-MYSAA-V2
+              uri: lb://API-REVIEWS-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-review/v1/mobile/**,/mysaa/api-review/v1/web/**,/mysaa/api-review/swagger-ui.html,/mysaa/api-review/swagger-ui/**,/mysaa/api-review/v3/api-docs/**
+            # wallet V2: app APIs only; /v1/internal/** (API-key, service-to-service) is NOT exposed
+            - id: WALLET-MYSAA-V2
+              uri: lb://API-WALLET-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-wallet/v1/mobile/**,/mysaa/api-wallet/swagger-ui.html,/mysaa/api-wallet/swagger-ui/**,/mysaa/api-wallet/v3/api-docs/**
+            # pidge V2: only the Pidge status webhook (checked by X-ACINTYO-API-KEY in the service, no user token);
+            # /v1/internal/** is NOT exposed
+            - id: PIDGE-MYSAA-V2-WEBHOOK
+              uri: lb://API-PIDGE-MYSAA-V2
+              predicates:
+                - Path=/mysaa/api-pidge/v1/webhook/**
+            # ---------------------------------------------------------------------------------------------
+            # Not-yet-migrated MySAA services (old code, no context path): ONLY the paths the app / admin website
+            # call (MySAA Web + Mobile Excel sheets) are exposed; any other path answers 404 ROUTE_NOT_FOUND.
+            # /mysaa is removed before the call. Path variables are '*'. Generated from the Excel sheets
+            # (see docs/GATEWAY_NOTES.md); when a service is migrated, replace its block by one /mysaa/api-x/** route.
+            # ---------------------------------------------------------------------------------------------
+
+app:
+  gateway:
+    # Every route needs a valid RS256 access token EXCEPT these paths
+    public-paths:
+      - /mysaa/api-auth/v1/mobile/auth/**    # app login + sign-up helpers (companies, referral code check)
+      - /mysaa/api-auth/v1/web/auth/**       # admin website login (refresh token in an HttpOnly cookie)
+      - /mysaa/.well-known/**
+      - /mysaa/*/swagger-ui.html          # Swagger of the V2 services (springdoc is on only in dev / qa)
+      - /mysaa/*/swagger-ui/**
+      - /mysaa/*/v3/api-docs/**
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus            # only reachable on the internal management port
+      - /mysaa/api-pidge/v1/webhook/**     # Pidge callback: no user token, the pidge service checks X-ACINTYO-API-KEY
+    # CORS: common rules here; allowed websites/domains per environment (application-<env>.yml)
+    cors:
+      allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+      allowed-headers: ["*"]
+      exposed-headers: [X-Request-Id, Content-Disposition]
+      allow-credentials: true
+      max-age-seconds: 3600
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # resolved through Eureka
+      load-balanced: true
+    trust-forwarded-headers: false    # true only if a trusted load balancer sits in front of the gateway
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 10
+  instance:
+    prefer-ip-address: true
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8190}         # actuator (health, prometheus) on an INTERNAL port only
+  metrics:
+    tags:
+      application: ${spring.application.name}   # Grafana filters by this label
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    gateway.access: INFO

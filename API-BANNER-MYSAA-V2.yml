@@ -1,0 +1,129 @@
+# =====================================================================================
+# API-BANNER-MYSAA-V2.yml - mysaa-banners-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-BANNER-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8112}           # old mysaa-banners-service keeps 8102; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-banner/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the migrated banner APIs (old service allowed 250MB)
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-banners-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    # true (b2b V2 uses false): the migrated MySAA APIs still return JPA entities (lab orders, banners ...)
+    # exactly like the old service; switch to false only after they are mapped to DTOs.
+    open-in-view: true
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.banners.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  invoice:                            # lab-order invoice PDF (old code inline); store id per profile
+    company-name: ${INVOICE_COMPANY_NAME:Acintyo Local Oriented Customer Applications Pvt. Ltd }
+    company-address: ${INVOICE_COMPANY_ADDRESS:B4, IDA, Gandhi Nagar, Kukatpally, Hyderabad - 500073}
+  notification:                       # icon of push notifications / in-app alerts (old code had the URL inline)
+    icon-url: ${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}
+    admin-icon-url: ${NOTIFICATION_ADMIN_ICON_URL:https://acintyotech-admin.s3.ap-south-1.amazonaws.com/assets/favicon.ico}
+  lucid:                              # Lucid Diagnostics portal (old lucid.url / lucid.credentials: typed in the yml)
+    url: ${LUCID_URL:}
+    username: ${LUCID_USERNAME:}
+    password: ${LUCID_PASSWORD:}
+  razorpay:                           # refund status lookup (old razorpay.key_id / key_secret: typed in the yml)
+    refunds-url: ${RAZORPAY_REFUNDS_URL:https://api.razorpay.com/v1/refunds/}
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+  msg91:                              # lab-order SMS to staff (old msg91.*: NOT in any old yml)
+    url: ${MSG91_URL:}
+    auth-key: ${MSG91_AUTH_KEY:}
+    template-id: ${MSG91_LUCID_TEMPLATE_ID:}
+  sms:
+    to-phone: ${LUCID_ORDER_SMS_TO:}  # old toPhone: comma separated staff numbers
+  internal:                           # other services through Eureka (old Feign clients)
+    fcm-url: ${FCM_INTERNAL_URL:http://API-FCM-MYSAA}
+    auth-url: ${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}
+    checkout-url: ${CHECKOUT_INTERNAL_URL:http://API-CHECKOUT-MYSAA}
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.banners: INFO
+
+# Swagger under /api-banner so it is reachable through the gateway ({gateway}/mysaa/api-banner/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-banner/v3/api-docs
+  swagger-ui:
+    path: /api-banner/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json

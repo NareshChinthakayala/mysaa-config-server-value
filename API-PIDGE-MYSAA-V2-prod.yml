@@ -1,0 +1,33 @@
+# ============================ PROD ============================
+# API-PIDGE-MYSAA-V2-prod.yml - mysaa-pidge-service-v2, PROD values (moved unchanged from application-prod.yml).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  pidge:
+    base-url: ${PIDGE_BASE_URL:https://api.pidge.in}   # Pidge API of this environment
+  security:
+    jwt:
+      issuer: acintyo-mysaa-auth          # must equal the MySAA auth V2 issuer of the same environment
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.acintyo.pidge: ${APP_LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}

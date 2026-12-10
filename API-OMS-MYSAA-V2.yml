@@ -1,0 +1,122 @@
+# =====================================================================================
+# API-OMS-MYSAA-V2.yml - mysaa-oms-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-OMS-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8117}           # old mysaa-oms-service keeps 8107; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-oms/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the migrated OMS APIs (old service allowed 250MB)
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-oms-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    # true (b2b V2 uses false): the migrated MySAA APIs still return JPA entities (Order with its items ...)
+    # exactly like the old service; switch to false only after they are mapped to DTOs.
+    open-in-view: true
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.oms.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: mysaa_oms        # old service default schema
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  notification:                       # icon of push notifications / in-app alerts (old code had the URL inline)
+    icon-url: ${NOTIFICATION_ICON_URL:https://acintyotech-public.s3.ap-south-1.amazonaws.com/assets/favicon.ico}
+  pidge:
+    api-key: ${PIDGE_API_KEY:}        # old code sent the literal "pidge-secret-key-#": header X-ACINTYO-API-KEY to API-PIDGE
+  razorpay:                           # refund status lookup (old code had the LIVE key id and secret typed in)
+    refunds-url: ${RAZORPAY_REFUNDS_URL:https://api.razorpay.com/v1/refunds/}
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+  internal:                           # other (OLD) services through Eureka (old yml my.feign.client.*)
+    fcm-url: ${FCM_INTERNAL_URL:http://API-FCM-MYSAA}
+    banner-url: ${BANNER_INTERNAL_URL:http://API-BANNER-MYSAA}
+    auth-url: ${AUTH_INTERNAL_URL:http://API-AUTH-MYSAA}
+    cart-url: ${CART_INTERNAL_URL:http://API-CART-MYSAA}
+    product-url: ${PRODUCT_INTERNAL_URL:http://API-PRODUCT-MYSAA}
+    wallet-url: ${WALLET_INTERNAL_URL:http://API-WALLET-MYSAA}
+    pidge-url: ${PIDGE_INTERNAL_URL:http://API-PIDGE}
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.oms: INFO
+
+# Swagger under /api-oms so it is reachable through the gateway ({gateway}/mysaa/api-oms/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-oms/v3/api-docs
+  swagger-ui:
+    path: /api-oms/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json

@@ -1,0 +1,111 @@
+# =====================================================================================
+# API-FCM-MYSAA-V2.yml - mysaa-fcm-service-v2, COMMON configuration (every environment).
+# Served by mysaa-config-service-v2; API-FCM-MYSAA-V2-<profile>.yml overrides these values.
+# Moved unchanged from the service's application.yml (the service keeps only its name, profile and
+# config-server login locally). Secrets are NEVER written here: they stay ${ENV_VAR} supplied by the server.
+# =====================================================================================
+
+server:
+  port: ${SERVER_PORT:8115}           # old mysaa-fcm-service keeps 8105; V2 runs beside it (gateway finds it via Eureka)
+  servlet:
+    context-path: /mysaa              # gateway routes /mysaa/api-fcm/** here unchanged
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:                        # no file upload in the migrated FCM APIs
+      max-file-size: 1MB
+      max-request-size: 2MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mysaa-fcm-hikari
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    # true (b2b V2 uses false): the migrated MySAA APIs still return JPA entities (notification campaigns ...)
+    # exactly like the old service; switch to false only after they are mapped to DTOs.
+    open-in-view: true
+    show-sql: false
+    hibernate:
+      ddl-auto: none                  # NEVER touch existing tables/columns (entities name their schema)
+      naming:
+        physical-strategy: com.acintyo.fcm.config.LegacyPhysicalNamingStrategy   # same column names as old service
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          time_zone: Asia/Kolkata
+        default_batch_fetch_size: 50
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+app:
+  fcm:
+    # Firebase service-account JSON (same as b2b-fcm-service-v2). NEVER commit the key: keep it on the server, e.g.
+    # FIREBASE_CREDENTIALS=file:/opt/acintyo/secrets/firebase-mysaa.json   (Windows: file:C:/secrets/firebase-mysaa.json)
+    # The old service read fcm/test.json from inside the jar.
+    credentials: ${FIREBASE_CREDENTIALS:}
+    required: true                    # no key -> refuse to start. application-dev.yml sets false (starts, sends return 503)
+  security:
+    jwt:
+      jwk-set-uri: http://API-AUTH-MYSAA-V2/mysaa/.well-known/jwks.json   # MySAA auth V2 public keys via Eureka
+      load-balanced: true
+    public-paths:                     # no business API is public; only health / metrics
+      - /actuator/health/**
+      - /actuator/info
+      - /actuator/prometheus
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.acintyo.fcm: INFO
+
+# Swagger under /api-fcm so it is reachable through the gateway ({gateway}/mysaa/api-fcm/swagger-ui.html).
+# Switched on only in dev / qa.
+springdoc:
+  api-docs:
+    path: /api-fcm/v3/api-docs
+  swagger-ui:
+    path: /api-fcm/swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json
